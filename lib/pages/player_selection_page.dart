@@ -45,7 +45,9 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
   List<String> get _filteredPlayers {
     final query = _searchText.trim().toLowerCase();
     if (query.isEmpty) return players;
-    return players.where((player) => player.toLowerCase().contains(query)).toList();
+    return players
+        .where((player) => player.toLowerCase().contains(query))
+        .toList();
   }
 
   void _resetSelection() {
@@ -108,14 +110,13 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
   Widget build(BuildContext context) {
     final selectedList = selectedPlayers.toList();
     final filteredPlayers = _filteredPlayers;
+    final colors = Theme.of(context).colorScheme;
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final isPhonePortrait = screenWidth < 600 && screenHeight >= screenWidth;
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.white,
         elevation: 0,
         title: Text(
           'Select Players',
@@ -135,7 +136,8 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
               child: Padding(
                 padding: EdgeInsets.all(isPhonePortrait ? 14 : 16),
                 child: ListView(
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
                   children: [
                     Text(
                       'Select exactly 2 players:',
@@ -155,17 +157,18 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                             child: ChoiceChip(
                               label: Text(
                                 player,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: colors.onPrimaryContainer,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
                               selected: true,
                               onSelected: (_) => _onPlayerTap(player),
-                              selectedColor: Colors.red,
-                              backgroundColor: Colors.red,
-                              avatar: const Icon(Icons.person, color: Colors.white),
-                              labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                              selectedColor: colors.primaryContainer,
+                              avatar: Icon(Icons.person,
+                                  color: colors.onPrimaryContainer),
+                              labelPadding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -181,25 +184,17 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                         hintText: 'Search players',
                         hintStyle: TextStyle(
                           fontSize: isPhonePortrait ? 24 : 18,
-                          color: const Color(0xFF0d8d8d),
+                          color: colors.onSurfaceVariant,
                         ),
-                        prefixIcon: const Icon(Icons.search, color: Color(0xFF0d8d8d), size: 30),
+                        prefixIcon: const Icon(Icons.search, size: 30),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF0d8d8d), width: 2),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF0d8d8d), width: 2),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFF0d8d8d), width: 2),
-                        ),
-                        contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                            vertical: 18, horizontal: 16),
                         suffixIcon: _searchText.isNotEmpty
                             ? IconButton(
-                                icon: const Icon(Icons.clear, color: Color(0xFF0d8d8d)),
+                                icon: const Icon(Icons.clear),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() => _searchText = '');
@@ -216,9 +211,6 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                           onPressed: _resetSelection,
                           icon: const Icon(Icons.refresh),
                           label: const Text('Reset'),
-                          style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF0d8d8d),
-                          ),
                         ),
                         const Spacer(),
                         Text(
@@ -226,7 +218,7 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                           style: TextStyle(
                             fontSize: isPhonePortrait ? 18 : 16,
                             fontWeight: FontWeight.w600,
-                            color: Colors.black87,
+                            color: colors.onSurface,
                           ),
                         ),
                       ],
@@ -247,12 +239,13 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                             decoration: BoxDecoration(
                               border: Border(
                                 bottom: BorderSide(
-                                  color: Colors.grey.shade200,
+                                  color: colors.outlineVariant,
                                 ),
                               ),
                             ),
                             child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
                               title: Text(
                                 player,
                                 style: TextStyle(
@@ -260,8 +253,10 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                                 ),
                               ),
                               trailing: selected
-                                  ? const Icon(Icons.check_box, color: Colors.teal, size: 28)
-                                  : const Icon(Icons.check_box_outline_blank, size: 28),
+                                  ? Icon(Icons.check_box,
+                                      color: colors.primary, size: 28)
+                                  : const Icon(Icons.check_box_outline_blank,
+                                      size: 28),
                               onTap: () => _onPlayerTap(player),
                             ),
                           );
@@ -270,11 +265,9 @@ class _PlayerSelectionPageState extends State<PlayerSelectionPage> {
                     const SizedBox(height: 12),
                     SizedBox(
                       width: double.infinity,
-                      child: ElevatedButton(
+                      child: FilledButton(
                         onPressed: _startMatch,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF0d8d8d),
-                          foregroundColor: Colors.white,
+                        style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),

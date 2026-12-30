@@ -493,9 +493,6 @@ class _ManagePlayersPageState extends State<ManagePlayersPage> {
                     constraints: BoxConstraints(minWidth: constraints.maxWidth),
                     child: DataTable(
                       columnSpacing: 24,
-                      headingRowColor: MaterialStateProperty.resolveWith<Color?>(
-                        (Set<MaterialState> states) => Colors.grey[300],
-                      ),
                       columns: const [
                         DataColumn(label: Expanded(child: Text('Player Name'))),
                         DataColumn(label: Expanded(child: Text('Stats'))),

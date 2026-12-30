@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
+
+int frameRatingSwing(int winnerRating, int loserRating) {
+  final expectedWin = 1 / (1 + pow(10, (loserRating - winnerRating) / 400));
+  final kFactor = winnerRating < loserRating ? 18 : 16;
+  return (kFactor * (1 - expectedWin)).round();
+}
 
 class Player {
   final int id;
@@ -132,8 +139,7 @@ class Player {
   void _recordBreak(int points) {
     if (points <= 0) return;
     lastBreaks.add(points);
-    if (lastBreaks.length > 3) {
-      // Keep only the last 3
+    if (lastBreaks.length > 5) {
       lastBreaks.removeAt(0);
     }
   }

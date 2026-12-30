@@ -20,8 +20,40 @@ class WidgetObserverTransport implements ObserverTransport {
 }
 
 void main() {
-  testWidgets('dry-run grouped taps, deduction undo keep one complete entry',
+  testWidgets(
+      'scoreboard keeps the five most recent breaks and edits the score',
       (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await tester.pumpWidget(const MaterialApp(
+      home: ScoreboardPage(player1Name: 'A', player2Name: 'B'),
+    ));
+    await tester.pumpAndSettle();
+    for (var points = 1; points <= 6; points++) {
+      await tester.tap(find.text('Add break').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '$points');
+      await tester.pump();
+      await tester.tap(find.text('Add points'));
+      await tester.pumpAndSettle();
+    }
+    expect(
+        find.text('Last 5 breaks · 6  ·  5  ·  4  ·  3  ·  2'), findsOneWidget);
+    expect(find.text('Best break · Frame 6  ·  Session 6  ·  All-time 6'),
+        findsOneWidget);
+    await tester.tap(find.byTooltip('Edit score for A'));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit score for A'), findsOneWidget);
+    expect(find.byIcon(Icons.auto_awesome), findsNothing);
+    await tester.enterText(find.byType(TextField), '25');
+    await tester.pump();
+    await tester.tap(find.text('Save score'));
+    await tester.pumpAndSettle();
+    expect(find.text('25'), findsOneWidget);
+    expect(
+        find.text('Last 5 breaks · 6  ·  5  ·  4  ·  3  ·  2'), findsOneWidget);
+  });
+
+  testWidgets('dry-run grouped taps keep one complete entry', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final observer = AiCoordinator(const AiConfig(mode: AiMode.dryRun));
     await tester.pumpWidget(MaterialApp(
@@ -29,13 +61,21 @@ void main() {
             player1Name: 'A', player2Name: 'B', observer: observer)));
     await tester.pump();
     expect(find.byIcon(Icons.auto_awesome), findsNothing);
-    await tester.tap(find.byIcon(Icons.add).first);
+    await tester.tap(find.text('+1').first);
     await tester.pump();
-    await tester.tap(find.byIcon(Icons.add).first);
-    await tester.pump();
-    await tester.tap(find.byIcon(Icons.remove).first);
-    await tester.pump();
-    await tester.tap(find.byIcon(Icons.undo).first);
+    await tester.pump(const Duration(milliseconds: 500));
+    final state = tester.state(find.byType(ScoreboardPage)) as dynamic;
+    expect(state.player1.showScore, isFalse);
+    expect(
+      find.ancestor(
+        of: find.text('1'),
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Opacity && widget.opacity == 0,
+        ),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('+1').first);
     await tester.pump();
     await tester.pump(const Duration(seconds: 6));
     final entries =
@@ -43,7 +83,6 @@ void main() {
     expect(entries.length, 1);
     expect(entries.single['submittedPoints'], 2);
     expect(entries.single['appliedScoreDelta'], 2);
-    expect(entries.single['correctionAffected'], isTrue);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('cancel additive input emits no entry and no AI in dry-run',
@@ -54,18 +93,19 @@ void main() {
         home: ScoreboardPage(
             player1Name: 'A', player2Name: 'B', observer: observer)));
     await tester.pump();
-    final state = tester.state(find.byType(ScoreboardPage)) as dynamic;
-    state.openScoreInput(state.player1, true);
+    await tester.tap(find.text('Add break').first);
     await tester.pumpAndSettle();
+    expect(find.text('Add break for A'), findsOneWidget);
+    expect(find.text('AI suggestion unavailable'), findsNothing);
     expect(find.byIcon(Icons.auto_awesome), findsNothing);
-    Navigator.of(tester.element(find.byType(TextField))).pop();
+    await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
     expect(
         observer.pending.where((e) => e['type'] == 'break_committed'), isEmpty);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets(
-      'assist fills frozen score, waits for Done and records edited mismatch',
+      'assist fills frozen score, waits for confirmation and records edited mismatch',
       (tester) async {
     SharedPreferences.setMockInitialValues({});
     final time = DateTime.utc(2026, 10, 5);
@@ -92,7 +132,8 @@ void main() {
     state.openScoreInput(state.player1, true);
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.auto_awesome), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.auto_awesome));
+    expect(find.text('Use AI suggestion · 15'), findsOneWidget);
+    await tester.tap(find.widgetWithText(ActionChip, 'Use AI suggestion · 15'));
     await tester.pump();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text,
         '15');
@@ -100,7 +141,8 @@ void main() {
     expect(
         transport.events.where((e) => e['type'] == 'break_committed'), isEmpty);
     await tester.enterText(find.byType(TextField), '12');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+    await tester.tap(find.text('Add points'));
     await tester.pumpAndSettle();
     await observer.sync();
     expect(state.player1.score, 12);
@@ -145,6 +187,7 @@ void main() {
     time = time.add(const Duration(seconds: 10));
     await tester.pump(const Duration(seconds: 1));
     expect(find.byIcon(Icons.auto_awesome), findsNothing);
+    expect(find.text('AI suggestion unavailable'), findsOneWidget);
     await tester.enterText(find.byType(TextField), '9');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();

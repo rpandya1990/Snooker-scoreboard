@@ -60,9 +60,6 @@ class _LeaderboardPageState extends State<LeaderboardPage> {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minWidth: constraints.maxWidth),
                     child: DataTable(
-                      headingRowColor: MaterialStateProperty.resolveWith<Color?>(
-                        (Set<MaterialState> states) => Colors.grey[300],
-                      ),
                       columnSpacing: 24,
                       columns: const [
                         DataColumn(label: Expanded(child: Text('Name'))),

@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import '../ai_scoring/coordinator.dart';
 import 'player_selection_page.dart';
 import 'manage_players_page.dart';
 import 'leaderboard_page.dart';
 
 class MainMenuPage extends StatelessWidget {
+  final Widget? themePicker;
+
+  const MainMenuPage({super.key, this.themePicker});
+
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
 
     // Smaller font size, clamped between 12 and 20
     final double fontSize = (screenWidth * 0.04).clamp(12, 20);
@@ -18,8 +22,34 @@ class MainMenuPage extends StatelessWidget {
     final buttonHeight = 50.0;
 
     final verticalSpacing = 16.0;
+    final aiMode = AiConfig.environment().mode;
 
     return Scaffold(
+      appBar: AppBar(actions: [
+        if (aiMode != AiMode.dryRun)
+          IconButton(
+            tooltip: 'AI scoring',
+            icon: Icon(aiMode == AiMode.assist
+                ? Icons.auto_awesome
+                : Icons.auto_awesome_outlined),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('AI scoring'),
+                content: Text(aiMode == AiMode.assist
+                    ? 'AI suggestions are checked during play. Open Add break to see whether a suggestion is available.'
+                    : 'AI suggestions are unavailable in this build. You can still add breaks manually.'),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Close'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (themePicker != null) themePicker!,
+      ]),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
