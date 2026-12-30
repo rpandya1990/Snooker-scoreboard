@@ -8,7 +8,7 @@ The optional integration lives in `lib/ai_scoring/`, with an independent Python 
 
 **Local vision integration is experimental.** An opt-in Ollama adapter now supports live observation; see [Local vision scoring](docs/local-vision-scoring.md). Default-off mode, strict calibration/time/coverage gates and model latency can leave predictions unavailable. Session recording and failure-debugging instructions are available in [Record your next game](docs/record-your-next-game.md). Real-camera accuracy and production readiness are unverified.
 
-See the [approved PRD](docs/ai-break-scoring-prd.md), [design](docs/ai-break-scoring-design.md), [implementation plan](docs/ai-break-scoring-plan.md), and [validation status](docs/ai-break-scoring-validation.md).
+See the [AI scoring docs](docs/README.md) for current guides, validation, the mismatch annotation spec, and archived designs.
 
 For integration testing, use a private, untracked Dart configuration file with these keys:
 

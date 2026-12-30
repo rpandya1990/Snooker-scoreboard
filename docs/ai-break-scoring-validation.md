@@ -39,7 +39,7 @@ Added a default-off, read-only `python -m ai_scoring.probe` diagnostic. An expli
 
 SDE's installed-package suite passed 33 tests, including 9 new probe tests; QA independently passed those 9 tests without connecting a camera. Root generated a temporary synthetic 320x180 MPEG-4 clip at 10 fps and verified those values through the installed CLI and real ffprobe. This proves local recorded-file metadata plumbing, not real RTSP availability or camera scoring.
 
-[Recording dataset requirements](ai-scoring-datasets-requirements.md) and the [design extension](ai-scoring-datasets-design.md) describe proposed future session capture, timestamped provenance and offline improvement. Live capture, visual inference, bounded evidence storage and recorded-session replay are still pending.
+[Recording dataset requirements](archive/ai-scoring-datasets-requirements.md) and the [design extension](archive/ai-scoring-datasets-design.md) describe proposed future session capture, timestamped provenance and offline improvement. Live capture, visual inference, bounded evidence storage and recorded-session replay are still pending.
 
 ## Approved recording/dataset extension implemented
 

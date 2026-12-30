@@ -28,7 +28,7 @@ A Flutter snooker scoreboard (landscape tablet layout, local player storage via 
 | `companion/src/ai_scoring/services/dataset_builder.py`, `ai_scoring.dataset` | Extract pre-labelled training frames from finished recorded sessions into `companion/data/dataset/` (YOLO layout). |
 | `datasets/ground-truth/` | Committed human-reviewed ball labels + frames, one folder per local session date (written by `training/import_review.py`). Public repo: frames show the playing area and people. |
 | `training/` | Separate Ultralytics environment (`training/.venv`): public-data detector training, table evaluation, and `prepare_review.py` (model boxes + colour rules + score check → review queue). |
-| `docs/` | PRD, design, simplification amendment, validation log, setup guides. Read `ai-break-scoring-validation.md` for current status. |
+| `docs/` | Requirements, specs, validation log, and setup guides. Start at `docs/README.md`. Earlier designs and plans are in `docs/archive/`. |
 
 ## Core invariants (do not break)
 
